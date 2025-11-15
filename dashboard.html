@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bihar Election — Minimal UI</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <style>
+    :root{
+      --bg:#0f1724;
+      --glass: rgba(255,255,255,0.06);
+      --muted:#9aa4b2;
+      --border: rgba(255,255,255,0.15);
+      --maxw:1200px;
+    }
+    body{
+      margin:0;
+      font-family: Inter, system-ui;
+      background: var(--bg);
+      color:#e6eef8;
+      padding:32px;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{ 
+      max-width:var(--maxw); 
+      width:95%; 
+      position:relative;
+    }
+
+    h1{
+      text-align:center;
+      font-size:32px;
+      font-weight:700;
+      margin-bottom:20px;
+    }
+
+    h3{ 
+      margin-top:10px;
+      font-size:20px;
+      text-align:center;
+    }
+
+    .info-card{
+  position:absolute;
+  top:110px;
+  right:0;
+  width:240px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  text-align:center;
+  display:none; 
+  margin-top: 4rem;
+  margin-right: 0rem;
+}
+
+    .info-card img{
+      width:100%;
+      height:140px;
+      object-fit:cover;
+      border-radius:8px;
+      margin-bottom:10px;
+    }
+    .info-card h4{
+      margin:6px 0 4px;
+      font-size:18px;
+      font-weight:700;
+    }
+    .info-card p{
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .chart-container{
+      margin-top:20px;
+      background:var(--glass);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:20px;
+      height:450px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .chart-wrap{ 
+      width:100%;
+      max-width:900px;
+      height:420px;
+    }
+
+    @media (max-width :  1200px)
+
+  {
+     .info-card{
+  margin-top: 4rem;
+  margin-right: 0rem;
+}
+  }
+  
+  </style>
+ 
+</head>
+
+<body>
+  <div class="wrap">
+
+<h1>Chart Design UI Using HTML, CSS & JS</h1>
+<h2 style="text-align:center; font-weight:400; margin-top:5px;">Bihar Election Data</h2>
+
+
+    <div class="info-card" id="partyInfo">
+      <img id="partyImg" src="https://via.placeholder.com/240x140" />
+      <h4 id="partyName">Select a Party</h4>
+      <p id="partyDetail">Click on any bar in the chart</p>
+    </div>
+
+    <h3>Party Seat Count</h3>
+
+    <div class="chart-container">
+      <div class="chart-wrap">
+        <canvas id="seatsChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+const partyData = {
+  "BJP": {
+    seats: 89,
+    img: "../images/Bharatiya Janata Party.jpg",
+    desc: "Bharatiya Janata Party — Major NDA party with strong performance."
+  },
+  "JD(U)": {
+    seats: 85,
+    img: "../images/Janata Dal (United).jfif",
+    desc: "Janata Dal (United) — Key player in alliance politics."
+  },
+  "RJD": {
+    seats: 25,
+    img: "../images/Rashtriya Janata Dal.webp",
+    desc: "Rashtriya Janata Dal — Strong in youth & rural base."
+  },
+  "LJPRV": {
+    seats: 19,
+    img: "../images/Lok Janshakti Party.jfif",
+    desc: "Lok Janshakti Party (RV)."
+  },
+  "INC": {
+    seats: 6,
+    img: "../images/Indian National Congress.jfif",
+    desc: "Indian National Congress."
+  },
+  "AIMIM": {
+    seats: 5,
+    img: "../images/All India Majlis-e-Ittehadul Muslimeen.jfif",
+    desc: "All India Majlis-e-Ittehadul Muslimeen."
+  },
+  "HAMS": {
+    seats: 5,
+    img: "../images/Hindustani Awam Morcha.jfif",
+    desc: "Hindustani Awam Morcha."
+  },
+  "RSHTLKM": {
+    seats: 4,
+    img: "../images/Rashtriya Lok Morcha.jfif",
+    desc: "Rashtriya Lok Morcha."
+  },
+  "CPI(ML)(L)": {
+    seats: 2,
+    img: "../images/Communist Party of India (Marxist-Leninist).jfif",
+    desc: "Communist Party of India (Marxist-Leninist)."
+  },
+  "CPI(M)": {
+    seats: 1,
+    img: "../images/Communist Party of India (Marxist)..jfif",
+    desc: "Communist Party of India (Marxist)."
+  },
+  "BSP": {
+    seats: 1,
+    img: "../images/Bahujan Samaj Party.jfif",
+    desc: "Bahujan Samaj Party."
+  }
+};
+
+
+const labels = Object.keys(partyData);
+const seats = labels.map(p => partyData[p].seats);
+
+const ctx = document.getElementById('seatsChart').getContext('2d');
+
+const myChart = new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: labels,
+    datasets: [{
+      data: seats,
+      backgroundColor:[
+        'rgba(254, 148, 77)','rgba(57, 172, 86)','rgba(214, 144, 27)',
+        'rgba(163, 0, 109)','rgba(25, 170, 236)','rgba(1, 103, 77)',
+        'rgba(23, 15, 76)','rgba(78, 159, 192)','rgba(255, 29, 21)',
+        'rgba(174,234,0,.9)','rgba(244,67,54,.9)'
+      ],
+      borderRadius:8,
+      barThickness:30
+    }]
+  },
+  options:{
+    responsive:true,
+    plugins:{ legend:{ display:false }},
+   onClick: (evt) => {
+  const points = myChart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, false);
+  if(points.length){
+    const index = points[0].index;
+    const party = labels[index];
+
+    const infoCard = document.getElementById("partyInfo");
+    infoCard.style.display = "block";
+
+    document.getElementById("partyImg").src = partyData[party].img;
+    document.getElementById("partyName").textContent = party;
+    document.getElementById("partyDetail").textContent = 
+       partyData[party].seats + " Seats — " + partyData[party].desc;
+  }
+},
+    scales:{
+      x:{ ticks:{ color:'#cbd5e1' }, grid:{ display:false }},
+      y:{
+        beginAtZero:true,
+        ticks:{ color:'#cbd5e1' },
+        grid:{ color:'rgba(255,255,255,0.04)' }
+      }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
